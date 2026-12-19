@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>School Sign-In</title>
+<style>
+:root{--bg:#fff8ec;--card:#ffffff;--ink:#2b2350;--muted:#6b6490;--line:#e0d8ff;--a:#7c3aed;--on:#ffffff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#181430;--card:#241e45;--ink:#f4f0ff;--muted:#b3abd9;--line:#3a3270}}
+:root[data-theme="dark"]{--bg:#181430;--card:#241e45;--ink:#f4f0ff;--muted:#b3abd9;--line:#3a3270}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Trebuchet MS',system-ui,sans-serif;font-size:20px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+.logo{display:block;width:170px;height:170px;margin:0 auto}
+h1{text-align:center;font-size:2rem;margin:8px 0 4px;word-break:break-word}
+.sub{text-align:center;color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;margin-bottom:18px}
+h2{font-size:1.15rem;margin:0 0 12px}
+input[type=text]{width:100%;font:inherit;padding:14px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:4px solid var(--a);border-color:var(--a)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.role{font:inherit;color:var(--ink);background:var(--bg);border:4px solid var(--line);border-radius:20px;padding:14px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700}
+.role span{font-size:2.4rem}
+.role.sel{border-color:var(--a);background:var(--a);color:var(--on)}
+.btn{font:inherit;font-weight:800;width:100%;padding:16px;border:0;border-radius:18px;background:var(--a);color:var(--on);cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:var(--bg);color:var(--ink);border:3px solid var(--line)}
+.pal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pal button{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:4px solid var(--line);border-radius:16px;padding:10px;cursor:pointer}
+.pal button.sel{border-color:var(--a)}
+.msg{text-align:center;font-weight:800;color:var(--a);min-height:1.4em;margin:10px 0 0}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:2px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .e{font-size:1.8rem}
+.row .t{flex:1;min-width:0}
+.row b{display:block;word-break:break-word}
+.row small{color:var(--muted)}
+.row button{font:inherit;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid var(--a);background:transparent;color:var(--ink);cursor:pointer}
+.gone{opacity:.65}
+.small{font:inherit;font-size:.9rem;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;display:block;margin:6px auto}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script>
+const PAL={Rainbow:['#7c3aed','#ff6b9d','#ffc83d'],Ocean:['#0ea5e9','#06b6d4','#a3e635'],Sunset:['#f97316','#ef4444','#facc15'],Galaxy:['#4f46e5','#c026d3','#22d3ee']};
+const ROLES=[['Teacher','🍎'],['Parent','💛'],['Student','🎒']];
+let S={school:'',pal:'Rainbow',log:[]},view='setup',role='',nameDraft='',msg='',clearArmed=false,uid=0;
+try{const d=JSON.parse(localStorage.getItem('schoolSignIn')||'null');if(d&&d.school){S=d;view='main'}}catch(e){}
+function save(){try{localStorage.setItem('schoolSignIn',JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function logo(name,pal){
+  const [a,b,c]=PAL[pal]||PAL.Rainbow,id='g'+(uid++);let p=[];
+  for(let i=0;i<24;i++){const r=i%2?78:96,t=i/24*2*Math.PI;p.push((100+r*Math.cos(t)).toFixed(1)+','+(100+r*Math.sin(t)).toFixed(1))}
+  const ini=esc((name.trim().split(/\s+/).filter(Boolean).slice(0,3).map(w=>Array.from(w)[0]).join('')||'?').toUpperCase());
+  return `<svg class="logo" viewBox="0 0 200 200" role="img" aria-label="School logo"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><polygon points="${p.join(' ')}" fill="url(#${id})" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="100" r="58" fill="#fff"/><text x="100" y="108" text-anchor="middle" font-size="${ini.length>5?30:44}" font-weight="900" fill="${a}" font-family="Trebuchet MS,sans-serif">${ini}</text><path d="M74 124 Q100 148 126 124" stroke="${b}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="172" cy="28" r="8" fill="${c}"/><circle cx="26" cy="174" r="6" fill="${c}"/><circle cx="178" cy="150" r="4" fill="${b}"/></svg>`}
+function fmt(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function render(){
+  const app=document.getElementById('app');
+  if(view==='setup'){
+    app.innerHTML=`<div id="lg">${logo(S.school,S.pal)}</div><h1>Name your school!</h1><p class="sub">Type a name and pick colours. Your logo changes as you go.</p>
+    <div class="card"><h2>School name</h2><input type="text" id="sn" maxlength="40" placeholder="e.g. Rocket Star School" value="${esc(S.school)}" autocomplete="off"></div>
+    <div class="card"><h2>Logo colours</h2><div class="pal">${Object.keys(PAL).map(k=>`<button data-p="${k}" class="${k===S.pal?'sel':''}">${k}</button>`).join('')}</div></div>
+    <button class="btn" id="go" ${S.school.trim()?'':'disabled'}>Open my school ✨</button>`;
+    const sn=document.getElementById('sn');
+    sn.oninput=()=>{S.school=sn.value;document.getElementById('lg').innerHTML=logo(S.school,S.pal);document.getElementById('go').disabled=!S.school.trim()};
+    app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pal=b.dataset.p;const v=sn.value;render();document.getElementById('sn').value=v;});
+    document.getElementById('go').onclick=()=>{S.school=S.school.trim();save();view='main';render()};
+    return}
+  const ins=S.log.filter(x=>!x.out),outs=S.log.filter(x=>x.out);
+  const rowH=x=>`<div class="row ${x.out?'gone':''}"><span class="e">${x.e}</span><div class="t"><b>${esc(x.name)}</b><small>${x.role} · in ${fmt(x.in)}${x.out?' · out '+fmt(x.out):''}</small></div>${x.out?'':`<button data-o="${x.id}">Check out</button>`}</div>`;
+  app.innerHTML=`${logo(S.school,S.pal)}<h1>${esc(S.school)}</h1><p class="sub">Check in when you arrive.</p>
+  <div class="card"><h2>1. Who are you?</h2><div class="roles">${ROLES.map(r=>`<button class="role ${role===r[0]?'sel':''}" data-r="${r[0]}"><span>${r[1]}</span>${r[0]}</button>`).join('')}</div></div>
+  <div class="card"><h2>2. Your name</h2><input type="text" id="nm" maxlength="40" placeholder="Type your name" value="${esc(nameDraft)}" autocomplete="off">
+  <button class="btn" id="ci" ${role&&nameDraft.trim()?'':'disabled'}>3. Check in ✅</button><p class="msg">${esc(msg)}</p></div>
+  <div class="card"><h2>In school now (${ins.length})</h2>${ins.length?ins.map(rowH).join(''):'<small style="color:var(--muted)">Nobody yet.</small>'}</div>
+  ${outs.length?`<div class="card"><h2>Gone home (${outs.length})</h2>${outs.map(rowH).join('')}</div>`:''}
+  <button class="small" id="ed">Change school name or logo</button>
+  ${S.log.length?`<button class="small" id="cl">${clearArmed?'Tap again to clear the list':'Clear the list'}</button>`:''}`;
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;msg='';render()});
+  const nm=document.getElementById('nm');
+  nm.oninput=()=>{nameDraft=nm.value;document.getElementById('ci').disabled=!(role&&nameDraft.trim())};
+  document.getElementById('ci').onclick=()=>{
+    const r=ROLES.find(x=>x[0]===role),n=nameDraft.trim();
+    S.log.unshift({id:Date.now()+'',name:n,role:r[0],e:r[1],in:Date.now(),out:null});save();
+    msg='Welcome, '+n+'! You’re checked in. 🎉';nameDraft='';role='';clearArmed=false;render()};
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=S.log.find(y=>y.id===b.dataset.o);if(x){x.out=Date.now();save();msg='See you soon! 👋';render()}});
+  document.getElementById('ed').onclick=()=>{view='setup';render()};
+  const cl=document.getElementById('cl');
+  if(cl)cl.onclick=()=>{if(clearArmed){S.log=[];save();clearArmed=false;msg=''}else clearArmed=true;render()};
+}
+render();
+</script></body></html>

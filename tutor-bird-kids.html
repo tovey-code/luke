@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutor Bird</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef6fb;--card:#fff;--ink:#1f3a4d;--soft:#5b7686;--line:#cfe0ea;--main:#2f8fc4;--mainink:#fff;--ok:#3f9b6b;--okbg:#e0f3e9;--warn:#f2b84b;--warnbg:#fff3d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13222c;--card:#1d3341;--ink:#eaf4fa;--soft:#9db7c6;--line:#2f4b5c;--main:#5db6e6;--mainink:#0d1d27;--ok:#6fd1a0;--okbg:#1c3d30;--warn:#f2b84b;--warnbg:#463a1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13222c;--card:#1d3341;--ink:#eaf4fa;--soft:#9db7c6;--line:#2f4b5c;--main:#5db6e6;--mainink:#0d1d27;--ok:#6fd1a0;--okbg:#1c3d30;--warn:#f2b84b;--warnbg:#463a1c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 20px/1.4 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header svg{width:64px;height:64px;flex:none}
+h1{font-size:30px;margin:0;font-weight:800}
+h2{font-size:24px;margin:20px 0 10px;font-weight:800}
+.sub{color:var(--soft);font-size:17px;margin:0}
+nav{display:flex;gap:8px;margin:8px 0 16px}
+nav button{flex:1;padding:12px 4px;font-size:17px}
+button.away{background:var(--warnbg);border-color:var(--warn)}
+button{font:inherit;font-weight:800;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;min-height:56px;cursor:pointer}
+button:focus-visible{outline:4px solid var(--warn);outline-offset:2px}
+button.on,button.go{background:var(--main);border-color:var(--main);color:var(--mainink)}
+button[disabled]{opacity:.45;cursor:default}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:14px}
+.row .grow{flex:1;min-width:0}
+.big{font-size:40px;line-height:1}
+.time{font-weight:800;font-size:22px}
+.tag{display:inline-block;border-radius:999px;padding:4px 12px;font-size:16px;font-weight:800;background:var(--warnbg)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips button{min-height:52px}
+.steps label{display:flex;align-items:center;gap:14px;padding:14px;border:3px solid var(--line);border-radius:16px;margin-bottom:10px;background:var(--card);cursor:pointer}
+.steps input{width:30px;height:30px;accent-color:var(--ok)}
+.steps label.d{background:var(--okbg);border-color:var(--ok)}
+.star{text-align:center;padding:24px}
+.star .big{font-size:72px}
+.msg{text-align:center;color:var(--soft)}
+.total{font-size:34px;font-weight:800}
+.stack{display:grid;gap:10px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .5s ease-out 1}@keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#bfe3f5"/><ellipse cx="32" cy="38" rx="17" ry="15" fill="#2f8fc4"/><circle cx="32" cy="24" r="12" fill="#2f8fc4"/><ellipse cx="32" cy="42" rx="10" ry="9" fill="#fff6dc"/><circle cx="27" cy="22" r="3.2" fill="#fff"/><circle cx="37" cy="22" r="3.2" fill="#fff"/><circle cx="27.6" cy="22.4" r="1.6" fill="#1f3a4d"/><circle cx="37.6" cy="22.4" r="1.6" fill="#1f3a4d"/><path d="M29 28 L35 28 L32 33Z" fill="#f2b84b"/><path d="M32 12 Q30 6 26 7 M32 12 Q34 5 38 6" stroke="#2f8fc4" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+<div><h1>Tutor Bird</h1><p class="sub" id="today"></p></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+var PRICE=5, SUBJ={Maths:"🔢",Reading:"📖",Art:"🎨",Music:"🎵",Science:"🔬"}, ANIMALS=["🐱","🐶","🐰","🦊","🐼","🐸"], TIMES=["9:00","10:00","11:00","12:00","1:00","2:00","3:00"];
+var STEPS=["Say hello","Get the book and pencil","Do the lesson","Tidy up","Say goodbye"];
+var S={pupils:[{id:1,name:"Mia",emoji:"🐱"},{id:2,name:"Sam",emoji:"🐶"}],lessons:[{id:1,pupil:1,subject:"Maths",time:"9:00",done:false,paid:false},{id:2,pupil:2,subject:"Reading",time:"10:00",done:false,paid:false},{id:3,pupil:1,subject:"Art",time:"11:00",done:false,paid:false}],nid:10};
+var V={tab:"lessons",lesson:null,adding:false,addingPupil:false,sel:{pupil:null,subject:null,time:null},pe:null,ticks:[],finished:false};
+try{var raw=localStorage.getItem("tutorbird-kids");if(raw){S=JSON.parse(raw)}}catch(e){}
+if(!S.reg)S.reg={};
+function save(){try{localStorage.setItem("tutorbird-kids",JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function pupil(id){return S.pupils.filter(function(p){return p.id===id})[0]||{name:"?",emoji:"🙂"}}
+function tkey(t){var p=t.split(":"),h=+p[0];if(h<8)h+=12;return h*60+ +p[1]}
+function sorted(){return S.lessons.slice().sort(function(a,b){return tkey(a.time)-tkey(b.time)})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+
+function nav(){
+  var t=[["lessons","📅 Lessons"],["register","✋ Register"],["pupils","🧒 People"],["money","💷 Money"]];
+  $("nav").innerHTML=t.map(function(x){return '<button data-tab="'+x[0]+'" class="'+(V.tab===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("");
+}
+function lessons(){
+  if(V.finished){V.finished=false;return '<div class="card star pop"><div class="big">⭐</div><h2>Lesson finished!</h2><p class="msg">Well done, tutor.</p><button class="go" data-act="home">Back to my day</button></div>'}
+  if(V.lesson){
+    var l=S.lessons.filter(function(x){return x.id===V.lesson})[0],p=pupil(l.pupil),all=V.ticks.length===STEPS.length&&V.ticks.every(Boolean);
+    return '<button data-act="home">← Back</button><div class="card row" style="margin-top:12px"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+esc(p.name)+'</div><div class="sub">'+SUBJ[l.subject]+" "+l.subject+" at "+l.time+'</div></div></div><h2>First, do each step</h2><div class="steps">'+
+    STEPS.map(function(s,i){return '<label class="'+(V.ticks[i]?"d":"")+'"><input type="checkbox" data-step="'+i+'" '+(V.ticks[i]?"checked":"")+'> '+s+'</label>'}).join("")+'</div><h2>Then</h2><button class="go" style="width:100%" data-act="finish" '+(all?"":"disabled")+'>⭐ Finish lesson</button>';
+  }
+  if(V.adding){
+    var s=V.sel,ok=s.pupil&&s.subject&&s.time;
+    return '<button data-act="home">← Back</button><h2>Who?</h2><div class="chips">'+S.pupils.map(function(p){return '<button data-sel="pupil" data-v="'+p.id+'" class="'+(s.pupil===p.id?"on":"")+'">'+p.emoji+" "+esc(p.name)+'</button>'}).join("")+
+    '</div><h2>What?</h2><div class="chips">'+Object.keys(SUBJ).map(function(k){return '<button data-sel="subject" data-v="'+k+'" class="'+(s.subject===k?"on":"")+'">'+SUBJ[k]+" "+k+'</button>'}).join("")+
+    '</div><h2>When?</h2><div class="chips">'+TIMES.map(function(k){return '<button data-sel="time" data-v="'+k+'" class="'+(s.time===k?"on":"")+'">'+k+'</button>'}).join("")+
+    '</div><button class="go" style="width:100%;margin-top:12px" data-act="addlesson" '+(ok?"":"disabled")+'>Add lesson</button>';
+  }
+  var L=sorted(),next=L.filter(function(x){return !x.done})[0];
+  var h='<h2 style="margin-top:4px">My day</h2>';
+  if(!L.length)h+='<p class="msg">No lessons yet. Tap the button to add one.</p>';
+  h+=L.map(function(l){var p=pupil(l.pupil);
+    return '<div class="card row"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+l.time+" · "+esc(p.name)+'</div><div class="sub">'+SUBJ[l.subject]+" "+l.subject+'</div></div>'+
+    (l.done?'<span class="tag ok">Done ✓</span>':'<button class="'+(next&&next.id===l.id?"go":"")+'" data-open="'+l.id+'">'+(next&&next.id===l.id?"Next: Start":"Start")+'</button>')+'</div>'}).join("");
+  return h+'<button class="go" style="width:100%" data-act="add">＋ Add a lesson</button>';
+}
+function pupils(){
+  if(V.addingPupil){
+    return '<button data-act="pback">← Back</button><h2>Pick a picture</h2><div class="chips">'+ANIMALS.map(function(a){return '<button data-pe="'+a+'" class="'+(V.pe===a?"on":"")+'">'+a+'</button>'}).join("")+
+    '</div><h2>Are you a…</h2><div class="chips">'+ROLES.map(function(x){return '<button data-newrole="'+x[0]+'" class="'+(V.nr===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><h2>Type a name</h2><input id="pn" maxlength="14" style="font:inherit;width:100%;padding:14px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)" placeholder="Name"><button class="go" style="width:100%;margin-top:12px" data-act="savepupil">Add person</button>';
+  }
+  return '<h2 style="margin-top:4px">My people</h2>'+S.pupils.map(function(p){var n=S.lessons.filter(function(l){return l.pupil===p.id}).length;
+    return '<div class="card row"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+esc(p.name)+'</div><div class="sub">'+role(p)+" · "+n+(n===1?" lesson":" lessons")+'</div></div></div>'}).join("")+'<button class="go" style="width:100%" data-act="padd">＋ Add a person</button>';
+}
+var ROLES=[["Student","🧒 Student"],["Tutor","🧑‍🏫 Tutor"],["Parent","👪 Parent"]];function role(p){return p.role||"Student"}
+function dkey(){var n=new Date();return n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate()}
+function register(){
+  var r=S.reg[dkey()]||{},here=0,away=0;
+  S.pupils.forEach(function(p){if(r[p.id]==="here")here++;if(r[p.id]==="away")away++});
+  var h='<h2 style="margin-top:4px">Who is here today?</h2><div class="card"><div class="time">✅ '+here+' here &nbsp; 🏠 '+away+' not here</div></div>';
+  if(!S.pupils.length)h+='<p class="msg">Add some pupils first.</p>';
+  h+=S.pupils.map(function(p){var m=r[p.id];
+    return '<div class="card"><div class="row" style="margin-bottom:12px"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+esc(p.name)+'</div><div class="sub">'+role(p)+" · "+(m==="here"?"Here":m==="away"?"Not here":"Not checked yet")+'</div></div></div><div class="chips">'+ROLES.map(function(x){return '<button data-role="'+p.id+'" data-v="'+x[0]+'" class="'+(role(p)===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><div class="row"><button class="grow '+(m==="here"?"go":"")+'" data-reg="'+p.id+'" data-v="here">✅ Here</button><button class="grow '+(m==="away"?"away":"")+'" data-reg="'+p.id+'" data-v="away">🏠 Not here</button></div></div>'}).join("");
+  return h;
+}
+function money(){
+  var done=S.lessons.filter(function(l){return l.done}),paid=done.filter(function(l){return l.paid}),wait=done.filter(function(l){return !l.paid});
+  var h='<h2 style="margin-top:4px">My money</h2><div class="card"><div class="sub">Money I have</div><div class="total">£'+paid.length*PRICE+'</div></div><div class="card"><div class="sub">Waiting to be paid</div><div class="total">£'+wait.length*PRICE+'</div></div>';
+  if(!done.length)h+='<p class="msg">Finish a lesson and it shows up here.</p>';
+  h+=wait.map(function(l){var p=pupil(l.pupil);return '<div class="card row"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+esc(p.name)+" · £"+PRICE+'</div><div class="sub">'+l.subject+" at "+l.time+'</div></div><button class="go" data-pay="'+l.id+'">Got paid</button></div>'}).join("");
+  return h+paid.map(function(l){var p=pupil(l.pupil);return '<div class="card row"><span class="big">'+p.emoji+'</span><div class="grow"><div class="time">'+esc(p.name)+" · £"+PRICE+'</div></div><span class="tag ok">Paid ✓</span></div>'}).join("");
+}
+function render(){nav();$("main").innerHTML=V.tab==="lessons"?lessons():V.tab==="register"?register():V.tab==="pupils"?pupils():money();window.scrollTo(0,0)}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+  if(d.tab){V.tab=d.tab;V.lesson=null;V.adding=false;V.addingPupil=false;V.finished=false}
+  else if(d.open){V.lesson=+d.open;V.ticks=STEPS.map(function(){return false})}
+  else if(d.sel){V.sel[d.sel]=d.sel==="pupil"?+d.v:d.v}
+  else if(d.pe){V.pe=d.pe}
+  else if(d.role){S.pupils.forEach(function(p){if(p.id===+d.role)p.role=d.v});save()}
+  else if(d.newrole){V.nr=d.newrole}
+  else if(d.reg){var k=dkey();if(!S.reg[k])S.reg[k]={};S.reg[k][d.reg]=d.v;save()}
+  else if(d.pay){S.lessons.forEach(function(l){if(l.id===+d.pay)l.paid=true});save()}
+  else if(d.act==="home"){V.lesson=null;V.adding=false;V.finished=false}
+  else if(d.act==="add"){V.adding=true;V.sel={pupil:S.pupils[0]?S.pupils[0].id:null,subject:null,time:null}}
+  else if(d.act==="addlesson"){S.lessons.push({id:S.nid++,pupil:V.sel.pupil,subject:V.sel.subject,time:V.sel.time,done:false,paid:false});save();V.adding=false}
+  else if(d.act==="finish"){S.lessons.forEach(function(l){if(l.id===V.lesson)l.done=true});save();V.lesson=null;V.finished=true}
+  else if(d.act==="padd"){V.addingPupil=true;V.pe=ANIMALS[0];V.nr="Student"}
+  else if(d.act==="pback"){V.addingPupil=false}
+  else if(d.act==="savepupil"){var n=$("pn").value.trim();if(!n)return;S.pupils.push({id:S.nid++,name:n,emoji:V.pe||"🙂",role:V.nr||"Student"});save();V.addingPupil=false}
+  else return;
+  render();
+});
+document.addEventListener("change",function(e){var i=e.target.dataset.step;if(i===undefined)return;V.ticks[+i]=e.target.checked;render()});
+render();
+</script>
+</body>
+</html>
