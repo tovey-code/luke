@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Starland Bingo Ticket</title>
+<meta name="claude:search" content="A bingo ticket game for kids. Shows 90-ball bingo tickets with three rows and nine columns that you tap to mark numbers off with a star. Says Line and Full House when you win. Bright Starland holiday park style, like a holiday park bingo night.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg1:#5b2bd9;--bg2:#e0309b;--card:#fffdf4;--ink:#2a1a55;--cell:#ffffff;--cell-line:#cdbff5;
+  --blank:#ece5ff;--dab:#ff3d7f;--dab-ink:#fff;--accent:#ffd23f;--btn:#ffd23f;--btn-ink:#2a1a55;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2b1f5c;--ink:#fff7d6;--cell:#3a2c78;--cell-line:#6a58b8;--blank:#241a4d;--dab:#ff5a93}}
+:root[data-theme="dark"]{--card:#2b1f5c;--ink:#fff7d6;--cell:#3a2c78;--cell-line:#6a58b8;--blank:#241a4d;--dab:#ff5a93}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#fff;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;padding:12px}
+h1{margin:4px 0 2px;text-align:center;font-size:clamp(26px,6vw,44px);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.sub{text-align:center;margin:0 0 12px;opacity:.95;font-size:clamp(14px,3vw,18px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:14px}
+.bar span{font-weight:bold}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.pill{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 14px;font-weight:bold;font-size:18px}
+.pill.on{background:var(--btn);color:var(--btn-ink)}
+.act{background:var(--btn);color:var(--btn-ink);border-radius:14px;height:48px;padding:0 18px;font-weight:bold;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;max-width:1300px;margin:0 auto}
+.ticket{background:var(--card);color:var(--ink);border-radius:18px;padding:10px 10px 12px;box-shadow:0 8px 0 rgba(0,0,0,.25);border:4px dashed var(--accent)}
+.thead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;gap:8px}
+.thead b{font-size:clamp(18px,3.5vw,26px)}
+.badge{background:var(--dab);color:var(--dab-ink);border-radius:999px;padding:4px 12px;font-weight:bold;font-size:clamp(14px,3vw,20px);display:none}
+.badge.show{display:inline-block;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.cell{aspect-ratio:1/1.05;border-radius:8px;background:var(--cell);border:2px solid var(--cell-line);color:var(--ink);
+  font-weight:bold;font-size:clamp(18px,4.6vw,34px);display:flex;align-items:center;justify-content:center;position:relative;padding:0}
+.cell.blank{background:var(--blank);border-color:var(--blank);cursor:default}
+.cell.marked{background:var(--dab);border-color:var(--dab);color:var(--dab-ink)}
+.cell.marked::after{content:"★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(28px,7vw,54px);color:var(--accent);opacity:.9;pointer-events:none}
+.cell.marked span{opacity:.55}
+.cell.marked{animation:dab .25s}
+@keyframes dab{0%{transform:scale(.8)}100%{transform:scale(1)}}
+.clear{margin:10px auto 0;display:block;background:transparent;color:var(--ink);border:2px solid var(--cell-line);border-radius:10px;height:38px;padding:0 14px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>⭐ Starland Bingo ⭐</h1>
+<p class="sub">Tap a number to mark it off. Get a row for a Line, or all 15 for a Full House!</p>
+<div class="bar">
+  <span>Tickets:</span>
+  <div id="counts" style="display:flex;gap:6px"></div>
+  <button class="act" id="newBtn">🎟️ New tickets</button>
+</div>
+<div id="tickets"></div>
+
+<script>
+(function(){
+  var count = 1, tickets = [];
+
+  function makeGrid(){
+    for(;;){
+      var counts=[],sum=0,i;
+      for(i=0;i<9;i++){counts.push(1);sum++;}
+      while(sum<15){i=Math.floor(Math.random()*9);if(counts[i]<3){counts[i]++;sum++;}}
+      var rows=[[],[],[]],rowCount=[0,0,0],ok=true;
+      for(i=0;i<9;i++){
+        var pool=[0,1,2],pick=[];
+        while(pick.length<counts[i]){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
+        pick.forEach(function(r){rowCount[r]++;});
+        rows.forEach(function(_,r){rows[r][i]=pick.indexOf(r)>-1;});
+      }
+      if(rowCount.every(function(c){return c===5;})){
+        var grid=[[],[],[]];
+        for(i=0;i<9;i++){
+          var lo=i===0?1:i*10, hi=i===8?90:i*10+9, nums=[];
+          for(var n=lo;n<=hi;n++)nums.push(n);
+          var chosen=[];
+          while(chosen.length<counts[i]){chosen.push(nums.splice(Math.floor(Math.random()*nums.length),1)[0]);}
+          chosen.sort(function(a,b){return a-b;});
+          var k=0;
+          for(var r=0;r<3;r++){grid[r][i]=rows[r][i]?chosen[k++]:null;}
+        }
+        return grid;
+      }
+    }
+  }
+
+  function newTickets(){
+    tickets=[];
+    for(var t=0;t<count;t++){tickets.push({grid:makeGrid(),marked:{}});}
+    render();
+  }
+
+  function status(t){
+    var total=0,lineDone=false;
+    t.grid.forEach(function(row){
+      var nums=row.filter(function(n){return n!==null;}),m=nums.filter(function(n){return t.marked[n];}).length;
+      total+=m; if(m===5)lineDone=true;
+    });
+    return total===15?"🎉 FULL HOUSE!":(lineDone?"⭐ LINE!":"");
+  }
+
+  function render(){
+    var box=document.getElementById("tickets");
+    box.innerHTML="";
+    tickets.forEach(function(t,ti){
+      var card=document.createElement("div");card.className="ticket";
+      var head=document.createElement("div");head.className="thead";
+      var title=document.createElement("b");title.textContent="Ticket "+(ti+1);
+      var badge=document.createElement("span");badge.className="badge";
+      head.appendChild(title);head.appendChild(badge);card.appendChild(head);
+      var g=document.createElement("div");g.className="grid";
+      t.grid.forEach(function(row){
+        row.forEach(function(n){
+          var c=document.createElement("button");
+          if(n===null){c.className="cell blank";c.disabled=true;}
+          else{
+            c.className="cell"+(t.marked[n]?" marked":"");
+            var s=document.createElement("span");s.textContent=n;c.appendChild(s);
+            c.addEventListener("click",function(){
+              if(t.marked[n]){delete t.marked[n];c.classList.remove("marked");}
+              else{t.marked[n]=true;c.classList.add("marked");}
+              var st=status(t);badge.textContent=st;badge.classList.toggle("show",!!st);
+            });
+          }
+          g.appendChild(c);
+        });
+      });
+      card.appendChild(g);
+      var clr=document.createElement("button");clr.className="clear";clr.textContent="Clear marks";
+      clr.addEventListener("click",function(){t.marked={};render();});
+      card.appendChild(clr);
+      var st=status(t);badge.textContent=st;badge.classList.toggle("show",!!st);
+      box.appendChild(card);
+    });
+  }
+
+  var cbox=document.getElementById("counts");
+  for(var n=1;n<=6;n++){(function(n){
+    var b=document.createElement("button");b.className="pill"+(n===1?" on":"");b.textContent=n;
+    b.addEventListener("click",function(){
+      count=n;Array.prototype.forEach.call(cbox.children,function(x){x.classList.remove("on");});
+      b.classList.add("on");newTickets();
+    });
+    cbox.appendChild(b);
+  })(n);}
+  document.getElementById("newBtn").addEventListener("click",newTickets);
+  newTickets();
+})();
+</script>
+</body>
+</html>
