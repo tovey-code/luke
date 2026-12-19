@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lukes Apps</title>
+  <meta name="description" content="A collection of games and apps to play and enjoy." />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       Pure CSS variables make switching between dark and light mode instant.
+    ====================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --bg-glow-1: rgba(99, 102, 241, 0.14);
+      --bg-glow-2: rgba(16, 185, 129, 0.10);
+      --surface: #ffffff;
+      --surface-muted: rgba(241, 245, 249, 0.75);
+      --border: #e2e8f0;
+      --border-dashed: #cbd5e1;
+      --border-hover: #818cf8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #4338ca;
+      --tag-bg: #ecfdf5;
+      --tag-border: #a7f3d0;
+      --tag-text: #047857;
+      --icon-bg-amber: #fef3c7;
+      --icon-bg-rose: #ffe4e6;
+      --icon-bg-muted: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 14px 28px -8px rgba(15, 23, 42, 0.14), 0 6px 12px -6px rgba(15, 23, 42, 0.08);
+      --radius-lg: 1.125rem;
+      --radius-md: 0.75rem;
+      --radius-full: 9999px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --bg-glow-1: rgba(99, 102, 241, 0.22);
+      --bg-glow-2: rgba(16, 185, 129, 0.12);
+      --surface: rgba(15, 23, 42, 0.85);
+      --surface-muted: rgba(15, 23, 42, 0.45);
+      --border: #1e293b;
+      --border-dashed: #334155;
+      --border-hover: rgba(129, 140, 248, 0.65);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --tag-bg: rgba(16, 185, 129, 0.14);
+      --tag-border: rgba(52, 211, 153, 0.28);
+      --tag-text: #6ee7b7;
+      --icon-bg-amber: rgba(245, 158, 11, 0.16);
+      --icon-bg-rose: rgba(244, 63, 94, 0.16);
+      --icon-bg-muted: #1e293b;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 18px 34px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(129, 140, 248, 0.18);
+    }
+
+    /* =====================================================================
+       BASE RESET & LAYOUT
+    ====================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle ambient background gradients */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-glow::before,
+    .bg-glow::after {
+      content: "";
+      position: absolute;
+      border-radius: var(--radius-full);
+      filter: blur(80px);
+    }
+
+    .bg-glow::before {
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(720px, 95vw);
+      height: 300px;
+      background: var(--bg-glow-1);
+    }
+
+    .bg-glow::after {
+      bottom: -80px;
+      right: -60px;
+      width: 360px;
+      height: 260px;
+      background: var(--bg-glow-2);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+
+    /* =====================================================================
+       HEADER
+    ====================================================================== */
+    .site-header {
+      padding-top: 2.5rem;
+      padding-bottom: 2rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 0.85rem;
+      border-radius: var(--radius-full);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hover);
+      color: var(--accent-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .site-title {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .site-subtitle {
+      margin-top: 0.65rem;
+      max-width: 560px;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      display: none;
+    }
+
+    [data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    [data-theme="light"] .icon-moon {
+      display: block;
+    }
+
+    /* =====================================================================
+       PROJECT GRID & CARDS
+    ====================================================================== */
+    .main-content {
+      flex: 1;
+      padding-bottom: 3rem;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      line-height: 1;
+      background: var(--accent-soft);
+    }
+
+    .card-icon--amber { background: var(--icon-bg-amber); }
+    .card-icon--rose  { background: var(--icon-bg-rose); }
+    .card-icon--muted { background: var(--icon-bg-muted); opacity: 0.85; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--radius-full);
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--tag-text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .tag--muted {
+      background: var(--icon-bg-muted);
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-actions {
+      margin-top: 1.5rem;
+    }
+
+    .btn-open {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-open:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-open svg {
+      width: 1rem;
+      height: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .btn-open svg {
+      transform: translateX(3px);
+    }
+
+    /* Dashed Placeholder Card */
+    .card--placeholder {
+      border: 2px dashed var(--border-dashed);
+      background: var(--surface-muted);
+      box-shadow: none;
+    }
+
+    .card--placeholder:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border-dashed);
+    }
+
+    .btn-disabled {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-dashed);
+      color: var(--text-subtle);
+      font-size: 0.875rem;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    /* =====================================================================
+       FOOTER
+    ====================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .site-header {
+        padding-top: 3.5rem;
+        padding-bottom: 2.5rem;
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       HEADER
+  ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <div class="eyebrow">
+          <span aria-hidden="true">✨</span>
+          <span>tovey-code.github.io</span>
+        </div>
+        <h1 class="site-title">Lukes Apps</h1>
+        <p class="site-subtitle">
+          A collection of games and apps to play and enjoy.
+        </p>
+      </div>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Toggle dark and light mode"
+        title="Toggle dark and light mode"
+      >
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT: PROJECT CARDS GRID
+  ====================================================================== -->
+  <main class="main-content">
+    <div class="container">
+      <div class="projects-grid">
+
+        <!-- CARD 1: Starland Bingo Caller -->
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon card-icon--amber" aria-hidden="true">🎱</div>
+            <span class="tag">Game</span>
+          </div>
+          <h2 class="card-title">Starland Bingo Caller</h2>
+          <p class="card-desc">
+            Call out numbers for Starland Bingo games with friends and family.
+          </p>
+          <div class="card-actions">
+            <a
+              class="btn-open"
+              href="https://tovey-code.github.io/luke/Starland%20Bingo%20Caller%20(1).html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Open App</span>
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- CARD 2: Starland Bingo Ticket -->
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon card-icon--rose" aria-hidden="true">🎟️</div>
+            <span class="tag">Game</span>
+          </div>
+          <h2 class="card-title">Starland Bingo Ticket</h2>
+          <p class="card-desc">
+            Generate and play along with digital Starland Bingo tickets.
+          </p>
+          <div class="card-actions">
+            <a
+              class="btn-open"
+              href="https://tovey-code.github.io/luke/StarlandBingoTicket.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Open App</span>
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- =================================================================
+             HOW TO ADD A NEW PROJECT CARD (COPY & PASTE TEMPLATE):
+             Copy the <article> block below, paste it right above the
+             "More projects coming soon..." card, uncomment it, and update
+             the emoji, tag, title, description, and href URL.
+
+        <article class="card">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">🚀</div>
+            <span class="tag">Tool</span>
+          </div>
+          <h2 class="card-title">Your Project Title</h2>
+          <p class="card-desc">
+            Short description of what this project does.
+          </p>
+          <div class="card-actions">
+            <a
+              class="btn-open"
+              href="https://tovey-code.github.io/your-project.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Open App</span>
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        </article>
+        ================================================================== -->
+
+        <!-- DASHED PLACEHOLDER: Keeps the grid balanced -->
+        <article class="card card--placeholder">
+          <div class="card-top">
+            <div class="card-icon card-icon--muted" aria-hidden="true">✨</div>
+            <span class="tag tag--muted">Upcoming</span>
+          </div>
+          <h2 class="card-title">More projects coming soon...</h2>
+          <p class="card-desc">
+            Bookmark this page! New family games and vibe-coded tools will appear here as they are ready.
+          </p>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Check back soon</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Lukes Apps</strong></p>
+      <p>Hosted on GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       THEME TOGGLE SCRIPT (Vanilla JS + localStorage)
+  ====================================================================== -->
+  <script>
+    (function () {
+      var STORAGE_KEY = 'lukes-apps-theme';
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById('theme-toggle');
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+      }
+
+      // Load saved preference, defaulting to dark mode
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') {
+          applyTheme(saved);
+        } else {
+          applyTheme('dark');
+        }
+      } catch (err) {
+        applyTheme('dark');
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        var current = root.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch (err) {
+          // Ignore storage errors in restricted browsing contexts
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
