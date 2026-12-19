@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Starland Bingo Caller</title>
+<meta name="claude:search" content="A pretend automated bingo caller like a holiday park bingo night. It sells a random number of tickets, calls 90-ball bingo numbers aloud with a pause between each, and announces a claim for one line, two lines and a full house. Looks like a bright, colourful game show screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--ink:#2a1a4a;--mute:#6b5a8a;--acc:#e8318a;--acc2:#2b7de9;--hit:#ffd23f;--line:#e5d9f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1233;--card:#2a1d4d;--ink:#fff4dc;--mute:#b9a8dc;--line:#43326f}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;text-align:center;padding:12px}
+h1{margin:4px 0;font-size:1.5rem;color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 10px;font-size:.9rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px auto;max-width:640px}
+button,select{font:inherit;font-weight:bold;border-radius:12px;border:0;padding:12px 18px;margin:4px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:var(--acc2)}
+select{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.4}
+#banner{font-size:1.1rem;font-weight:bold;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+#banner.claim{color:#fff;background:#d6203a;border-radius:12px;animation:fl .6s infinite alternate}
+@keyframes fl{to{background:#ff7a1a}}
+#ball{width:150px;height:150px;border-radius:50%;margin:6px auto;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:4.2rem;font-weight:bold;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+#ball.pop{animation:pop .4s}
+@keyframes pop{from{transform:scale(.3) rotate(-90deg)}to{transform:none}}
+#nick{font-size:1.2rem;min-height:1.6em;font-weight:bold;color:var(--acc2)}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px;font-size:.9rem}
+.stats b{display:block;font-size:1.2rem;color:var(--acc)}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#board span{padding:5px 0;border-radius:6px;background:var(--line);color:var(--mute);font-size:.8rem}
+#board span.on{background:var(--hit);color:#2a1a4a;font-weight:bold}
+#recent{font-size:1.1rem;min-height:1.6em}
+.tk{display:inline-block;margin:6px;border:2px solid var(--acc);border-radius:8px;padding:4px;background:var(--card)}
+.tk div{display:grid;grid-template-columns:repeat(5,34px);gap:2px}
+.tk span{padding:5px 0;background:var(--line);border-radius:4px;font-size:.85rem}
+.tk span.on{background:var(--hit);color:#2a1a4a;font-weight:bold}
+.tk small{display:block;color:var(--mute)}
+.tk.ln{border-color:#2fa84f;box-shadow:0 0 0 3px rgba(47,168,79,.35)}
+#allTickets{max-height:70vh;overflow-y:auto}
+button{min-height:48px}
+@media (min-width:760px){
+.wrap{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:14px;align-items:start;max-width:1300px;margin:0 auto}
+.card{max-width:none}
+#ball{width:200px;height:200px;font-size:5.8rem}
+#board span{padding:9px 0;font-size:1.05rem}
+.tk div{grid-template-columns:repeat(5,44px)}
+.tk span{padding:8px 0;font-size:1rem}
+button{font-size:1.05rem}
+#banner{font-size:1.25rem}
+}
+</style>
+</head>
+<body>
+<h1>⭐ Starland Bingo ⭐</h1>
+<p class="sub">Eyes down for a full house!</p>
+<main class="wrap"><section class="colL">
+<div class="card">
+<div id="banner">Press Start to sell the tickets and begin!</div>
+<div id="ball">?</div>
+<div id="nick"></div>
+<div id="recent"></div>
+<div id="choice" style="display:none;margin-top:8px"><b>What’s the verdict?</b><br><button id="cWin">🏆 Winner</button><button id="cFalse" style="background:#d6203a">❌ False claim</button></div>
+</div>
+<div class="card">
+<div class="stats">
+<div><b id="sold">0</b>tickets sold</div>
+<div><b id="cnt">0</b>numbers called</div>
+<div><b id="prize">—</b>playing for</div>
+<div><b id="pot">—</b>prize</div>
+</div>
+</div>
+<div>
+<button id="start">▶ Start new game</button>
+<button id="pause" class="alt" disabled>⏸ Pause</button>
+<button id="mute" class="alt">🔊 Voice on</button>
+<button id="claimBtn" style="background:#d6203a" disabled>✋ Claim!</button>
+<button id="tkBtn" class="alt">🎟 Hide tickets</button>
+<button id="modeBtn" class="alt">🤖 Auto mode</button>
+</div>
+<div class="card"><b>Game setup</b><br>
+<label>Tickets to sell (1–100): <input type="number" id="tix" min="1" max="100" step="1" placeholder="Random" inputmode="numeric" style="width:6em;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></label>
+<label>Pot: £<input type="number" id="potIn" min="1000" step="10" value="1000" inputmode="numeric" style="width:6em;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></label>
+<div style="font-size:.85rem;color:var(--mute);margin-top:4px">Leave tickets empty for a random number, up to 100. Pot starts at £1000 or more, in £10 steps. Tickets are £25 each and are added to the pot. One line wins 30%, full house 70%.</div></div>
+<div class="card"><label for="speed"><b>Speed</b> — pause between numbers: <b id="spdlbl">3.5s</b></label><br>
+🐇 <input type="range" id="speed" min="1000" max="10000" step="500" value="3500" style="width:60%;vertical-align:middle"> 🐢</div>
+<div class="card"><b>Voice</b> <select id="voice" aria-label="Choose a voice" style="max-width:55%"></select> <button id="test" class="alt">🔈 Test voice</button><div id="vnote" style="color:#d6203a;font-size:.9rem"></div></div>
+</section>
+<section class="colR">
+<div class="card"><div id="board"></div></div>
+<div class="card"><b>Tickets in play</b><div id="allTickets"></div></div>
+<div id="winners"></div>
+</section></main>
+<script>
+var NICK={1:"Kelly’s eye",2:"One little duck",3:"Cup of tea",4:"Knock at the door",5:"Man alive",7:"Lucky seven",8:"Garden gate",9:"Doctor’s orders",11:"Legs eleven",13:"Unlucky for some",21:"Key of the door",22:"Two little ducks",26:"Pick and mix",33:"All the threes",44:"Droopy drawers",50:"Bullseye",55:"Snakes alive",59:"The Brighton line",62:"Tickety-boo",66:"Clickety click",67:"Made in heaven",69:"Any way up",77:"Sunset Strip",88:"Two fat ladies",90:"Top of the shop"};
+var PRIZES=["One line","Full house"];
+var $=function(i){return document.getElementById(i)};
+var tickets,called,order,stage,paused,runId=0,voice=null,pot;
+var board=$("board");
+$("speed").oninput=function(){$("spdlbl").textContent=(this.value/1000).toFixed(1)+"s"};
+$("mute").onclick=function(){muted=!muted;this.textContent=muted?"🔇 Voice off":"🔊 Voice on";if(muted){try{speechSynthesis.cancel()}catch(e){}}};
+for(var i=1;i<=90;i++){var s=document.createElement("span");s.id="b"+i;s.textContent=i;board.appendChild(s)}
+var chosen=false;
+function pickVoice(){var v=speechSynthesis.getVoices(),sel=$("voice");
+ sel.innerHTML=v.map(function(x,i){return '<option value="'+i+'">'+x.name+' ('+x.lang+')</option>'}).join("");
+ if(!chosen){voice=v.find(function(x){return /en-GB/i.test(x.lang)})||v.find(function(x){return /^en/i.test(x.lang)})||v[0]||null}
+ var i=v.indexOf(voice);if(i>=0)sel.value=i;
+ $("vnote").textContent=v.length?"":"No voices found on this device. Check its text-to-speech settings, or try Chrome."}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else{$("vnote").textContent="This browser can’t speak. Try Chrome."}
+$("voice").onchange=function(){voice=speechSynthesis.getVoices()[+this.value];chosen=true};
+$("test").onclick=function(){say("Eyes down, look in! Number two and two, twenty two.")};
+$("cWin").onclick=function(){claimRes&&claimRes("win")};
+$("cFalse").onclick=function(){claimRes&&claimRes("false")};
+$("claimBtn").onclick=function(){if(!claimRes)manual=1};
+$("potIn").onchange=function(){this.value=Math.max(1000,Math.round((+this.value||1000)/10)*10)};
+$("tix").onchange=function(){if(this.value!=="")this.value=Math.min(100,Math.max(1,Math.round(+this.value||1)))};
+$("tkBtn").onclick=function(){showTk=!showTk;this.textContent=showTk?"🎟 Hide tickets":"🎟 Show tickets";renderTickets()};
+$("modeBtn").onclick=function(){lukeMode=!lukeMode;this.textContent=lukeMode?"🎮 Luke decides":"🤖 Auto mode"};
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var muted=false,manual=0,claimRes=null,showTk=true,lukeMode=false;
+function renderTickets(){var el=$("allTickets");if(!showTk||!tickets||!tickets.length){el.innerHTML="";return}el.innerHTML=tickets.map(ticketHTML).join("")}
+function say(t){return new Promise(function(res){
+ if(muted){return sleep(Math.min(1500,400+t.length*40)).then(res)}
+ if(!("speechSynthesis" in window)){return sleep(1500).then(res)}
+ var u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}u.volume=1;u.rate=.9;try{speechSynthesis.resume()}catch(e){}
+ var done=false;function f(){if(!done){done=true;res()}}
+ u.onend=f;u.onerror=f;setTimeout(f,1500+t.length*110);speechSynthesis.speak(u)})}
+function banner(t,claim){var b=$("banner");b.textContent=t;b.className=claim?"claim":""}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function makeTicket(id){
+ var used={},rows=[];
+ for(var r=0;r<3;r++){
+  var cols=[0,1,2,3,4,5,6,7,8].sort(function(){return Math.random()-.5}).slice(0,5).sort(function(a,b){return a-b}),row=[];
+  cols.forEach(function(c){var lo=c==0?1:c*10,hi=c==8?90:c*10+9,n,k=0;
+   do{n=rnd(lo,hi);k++}while(used[n]&&k<50);used[n]=1;row.push(n)});
+  rows.push(row)}
+ return {id:id,rows:rows}}
+function lines(t){return t.rows.filter(function(r){return r.every(function(n){return called[n]})}).length}
+function ticketHTML(t){
+ return '<div class="tk'+(lines(t)?" ln":"")+'"><small>Ticket '+String(t.id).padStart(4,"0")+(lines(t)?" · "+lines(t)+(lines(t)>1?" lines":" line"):"")+'</small><div>'+
+ t.rows.map(function(r){return r.map(function(n){return '<span class="'+(called[n]?"on":"")+'">'+n+'</span>'}).join("")}).join("")+'</div></div>'}
+function callText(n){
+ var d=n<10?"On its own, number "+n:String(n).split("").join(" and ")+", "+n;
+ return d}
+async function waitResume(id){while(paused&&id==runId)await sleep(200)}
+async function nap(ms){var t=0;while(t<ms&&!manual){await sleep(100);t+=100}}
+async function askClaim(id){
+ banner("✋ PAUSE THE GAME — WE HAVE A CLAIM!",true);
+ $("choice").style.display="block";
+ var p=say("Pause the game. We have a claim!");
+ var out=await new Promise(function(res){claimRes=res;if(!lukeMode)setTimeout(function(){res("false")},12000)});
+ claimRes=null;$("choice").style.display="none";
+ await p;return out}
+async function giveWin(ws,id,fake){
+ banner("Checking the ticket…");
+ await say("Checking the ticket.");await sleep(1200);if(id!=runId)return;
+ var share=Math.round(pot*[.3,.7][stage]/ws.length*100)/100;
+ banner("🏆 We have a winner! "+PRIZES[stage]+" — £"+share);
+ $("winners").insertAdjacentHTML("afterbegin",'<div class="card"><b>'+PRIZES[stage]+'</b> — winner<br>'+(fake?"Ticket "+String(ws[0].id).padStart(4,"0"):ws.map(ticketHTML).join(""))+'</div>');
+ await say("We have a winner! One winner for the "+PRIZES[stage]+". Congratulations!");
+ stage++;
+ if(stage<2){await say("Eyes down for the "+PRIZES[stage]+".")}
+ else{banner("🎉 That’s the game! Thanks for playing!");await say("That's the game. Thanks for playing Starland Bingo!")}}
+async function falseClaim(id){
+ banner("Checking the ticket…");
+ await say("Checking the ticket.");await sleep(1200);if(id!=runId)return;
+ var num=order[called.n-1];
+ banner("❌ False claim! The last number was "+num);
+ await say("Sorry, that is a false claim. The last number called was "+num+". Play on.");await sleep(800)}
+async function game(id){
+ var base=Math.max(1000,Math.round((+$("potIn").value||1000)/10)*10),sold=(+$("tix").value>0)?Math.min(100,Math.round(+$("tix").value)):rnd(3,100),falseCount=0,lastFalse=0;tickets=[];
+ banner("Selling tickets… step right up!");
+ var hello=say("Welcome to Starland Bingo! Tickets are now on sale.");
+ var n=0;
+ while(n<sold&&id==runId){n=Math.min(sold,n+rnd(6,15));$("sold").textContent=n;await sleep(120)}
+ await hello;
+ if(id!=runId)return;
+ for(var i=1;i<=sold;i++)tickets.push(makeTicket(i));renderTickets();
+ pot=base+sold*25;$("pause").disabled=false;$("claimBtn").disabled=false;
+ await say(sold+" tickets sold. Eyes down, look in!");
+ while(stage<2&&called.n<90&&id==runId){
+  $("prize").textContent=PRIZES[stage];
+  $("pot").textContent="£"+Math.round(pot*[.3,.7][stage]);
+  banner("Playing for: "+PRIZES[stage]);
+  await waitResume(id);if(id!=runId)return;
+  if(manual){var go=called.n>0;manual=0;
+   if(go){var out=await askClaim(id);if(id!=runId)return;
+    if(out=="win"){await giveWin([tickets[rnd(0,tickets.length-1)]],id,true)}else{await falseClaim(id)}
+    continue}}
+  var num=order[called.n++];called[num]=1;
+  $("b"+num).className="on";renderTickets();$("cnt").textContent=called.n;
+  var bl=$("ball");bl.textContent=num;bl.className="";void bl.offsetWidth;bl.className="pop";
+  $("nick").textContent="";
+  $("recent").textContent="Last: "+order.slice(Math.max(0,called.n-6),called.n-1).reverse().join(" · ");
+  await say(callText(num));
+  if(id!=runId)return;
+  var need=stage==0?1:3,w=lukeMode?[]:tickets.filter(function(t){return lines(t)>=need});
+  if(w.length){
+   banner("✋ PAUSE THE GAME — WE HAVE A CLAIM!",true);
+   await say("Pause the game. We have a claim!");
+   await sleep(1200);
+   banner("Checking the ticket…");
+   await say("Checking the ticket.");
+   await sleep(1500);if(id!=runId)return;
+   var share=Math.round(pot*[.3,.7][stage]/w.length*100)/100;
+   banner("🏆 We have a winner! "+PRIZES[stage]+" — "+w.length+" winner"+(w.length>1?"s":"")+", £"+share+" each!");
+   $("winners").insertAdjacentHTML("afterbegin",'<div class="card"><b>'+PRIZES[stage]+'</b> — '+w.length+' winner'+(w.length>1?'s':'')+'<br>'+w.slice(0,4).map(ticketHTML).join("")+'</div>');
+   await say("We have a winner! "+(w.length>1?w.length+" winners":"One winner")+" for the "+PRIZES[stage]+". Congratulations!");
+   stage++;
+   if(stage<2){await say("Eyes down for the "+PRIZES[stage]+".")}
+   else{banner("🎉 That’s the game! Thanks for playing!");await say("That's the game. Thanks for playing Starland Bingo!")}
+  }else if(!lukeMode&&called.n>8&&falseCount<3&&called.n-lastFalse>10&&Math.random()<.06){
+   falseCount++;lastFalse=called.n;
+   banner("✋ PAUSE THE GAME — WE HAVE A CLAIM!",true);
+   await say("Pause the game. We have a claim!");
+   await sleep(1200);banner("Checking the ticket…");
+   await say("Checking the ticket.");await sleep(1500);if(id!=runId)return;
+   banner("❌ False claim! The last number was "+num);
+   await say("Sorry, that is a false claim. The last number called was "+num+". Play on.");
+   await sleep(800);
+  }else{await nap(+$("speed").value)}
+ }
+ if(id==runId){if(stage<2){banner("All 90 numbers have been called!");await say("That's all ninety numbers. Thanks for playing Starland Bingo!")}$("pause").disabled=true;$("claimBtn").disabled=true;$("start").disabled=false}
+}
+$("start").onclick=function(){
+ try{window.speechSynthesis&&speechSynthesis.speaking&&speechSynthesis.cancel()}catch(e){}
+ runId++;paused=false;stage=0;called={n:0};
+ order=[];for(var i=1;i<=90;i++)order.push(i);order.sort(function(){return Math.random()-.5});
+ document.querySelectorAll("#board span").forEach(function(s){s.className=""});
+ $("winners").innerHTML="";$("allTickets").innerHTML="";tickets=[];$("ball").textContent="?";$("nick").textContent="";$("recent").textContent="";
+ $("sold").textContent=0;$("cnt").textContent=0;$("prize").textContent="—";$("pot").textContent="—";
+ $("pause").textContent="⏸ Pause";$("pause").disabled=true;$("claimBtn").disabled=true;manual=0;
+ game(runId).catch(function(e){banner("Oops: "+e.message)})};
+$("pause").onclick=function(){
+ paused=!paused;$("pause").textContent=paused?"▶ Resume":"⏸ Pause";
+ if(paused){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}banner("Game paused")}};
+</script>
+</body>
+</html>
