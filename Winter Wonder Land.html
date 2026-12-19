@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Wonder Land</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #070d1f;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        /* Full-screen stage */
+        .stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 10%, #1c2e5c 0%, #0d1836 52%, #060b18 100%);
+        }
+
+        /* Animated Aurora Borealis layers */
+        .aurora-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            filter: blur(28px);
+            opacity: 0.72;
+            mix-blend-mode: screen;
+        }
+
+        .aurora {
+            position: absolute;
+            width: 160%;
+            height: 55%;
+            left: -30%;
+            top: -8%;
+            border-radius: 50%;
+            animation: auroraWave 16s ease-in-out infinite alternate;
+        }
+
+        .aurora-1 {
+            background: linear-gradient(110deg, transparent 15%, rgba(45, 212, 191, 0.45) 35%, rgba(56, 189, 248, 0.35) 55%, rgba(168, 85, 247, 0.3) 75%, transparent 90%);
+            transform-origin: center;
+        }
+
+        .aurora-2 {
+            top: 2%;
+            height: 45%;
+            background: linear-gradient(70deg, transparent 10%, rgba(16, 185, 129, 0.38) 38%, rgba(129, 140, 248, 0.35) 62%, transparent 88%);
+            animation: auroraWave2 21s ease-in-out infinite alternate;
+        }
+
+        .aurora-3 {
+            top: -12%;
+            height: 40%;
+            background: linear-gradient(95deg, transparent 20%, rgba(192, 132, 252, 0.32) 45%, rgba(45, 212, 191, 0.28) 70%, transparent 90%);
+            animation: auroraWave3 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraWave {
+            0% { transform: translateX(-6%) translateY(0%) skewX(-8deg) scaleY(0.9); opacity: 0.55; }
+            50% { transform: translateX(4%) translateY(6%) skewX(6deg) scaleY(1.15); opacity: 0.85; }
+            100% { transform: translateX(8%) translateY(-2%) skewX(-4deg) scaleY(1.0); opacity: 0.65; }
+        }
+
+        @keyframes auroraWave2 {
+            0% { transform: translateX(7%) translateY(3%) skewX(10deg) scaleY(1.05); opacity: 0.45; }
+            50% { transform: translateX(-5%) translateY(-4%) skewX(-7deg) scaleY(0.88); opacity: 0.8; }
+            100% { transform: translateX(-8%) translateY(5%) skewX(5deg) scaleY(1.12); opacity: 0.5; }
+        }
+
+        @keyframes auroraWave3 {
+            0% { transform: translateX(-3%) translateY(4%) scaleX(1.0); opacity: 0.4; }
+            100% { transform: translateX(5%) translateY(-3%) scaleX(1.15); opacity: 0.72; }
+        }
+
+        /* Scene SVG filling the viewport */
+        #scene-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 2;
+        }
+
+        /* Snow canvas overlay */
+        #snow-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* Festive Title Overlay */
+        .title-overlay {
+            position: absolute;
+            top: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            text-align: center;
+            pointer-events: none;
+            width: 92%;
+            max-width: 780px;
+            animation: titleFloat 6s ease-in-out infinite;
+        }
+
+        .title-main {
+            font-family: 'Cinzel Decorative', serif;
+            font-weight: 900;
+            font-size: clamp(2.1rem, 5.4vw, 4.4rem);
+            line-height: 1.05;
+            letter-spacing: 0.05em;
+            color: #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 48%, #93c5fd 85%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 14px rgba(147, 197, 253, 0.55)) drop-shadow(0 2px 3px rgba(7, 13, 31, 0.95));
+        }
+
+        .title-sub {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.35rem, 2.8vw, 2.25rem);
+            color: #fde68a;
+            text-shadow: 0 2px 12px rgba(251, 191, 36, 0.65), 0 2px 4px rgba(0, 0, 0, 0.9);
+            margin-top: -0.15rem;
+            letter-spacing: 0.04em;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-6px); }
+        }
+
+        /* Twinkling string lights & window glow */
+        .twinkle-1 { animation: twinkle 2.2s ease-in-out infinite; }
+        .twinkle-2 { animation: twinkle 2.7s ease-in-out infinite 0.7s; }
+        .twinkle-3 { animation: twinkle 1.9s ease-in-out infinite 1.2s; }
+        .twinkle-4 { animation: twinkle 3.1s ease-in-out infinite 0.4s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.82); }
+        }
+
+        .window-glow {
+            animation: warmFlicker 3.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes warmFlicker {
+            0% { opacity: 0.92; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.7)); }
+            45% { opacity: 1; filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.95)); }
+            100% { opacity: 0.88; filter: drop-shadow(0 0 11px rgba(245, 158, 11, 0.75)); }
+        }
+
+        .lamp-halo {
+            animation: lampPulse 4s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+
+        @keyframes lampPulse {
+            0% { opacity: 0.55; }
+            100% { opacity: 0.88; }
+        }
+
+        /* Stream shimmer */
+        .stream-shimmer {
+            animation: streamFlow 7s linear infinite;
+            stroke-dasharray: 28 38;
+        }
+
+        @keyframes streamFlow {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -132; }
+        }
+
+        /* Smoke puffs rising smoothly forever */
+        .smoke-puff {
+            transform-box: fill-box;
+            transform-origin: center;
+            opacity: 0;
+        }
+        .smoke-1 { animation: smokeRise 5.5s ease-out infinite 0s; }
+        .smoke-2 { animation: smokeRise 5.5s ease-out infinite 1.1s; }
+        .smoke-3 { animation: smokeRise 5.5s ease-out infinite 2.2s; }
+        .smoke-4 { animation: smokeRise 5.5s ease-out infinite 3.3s; }
+        .smoke-5 { animation: smokeRise 5.5s ease-out infinite 4.4s; }
+
+        @keyframes smokeRise {
+            0% { transform: translate(0px, 0px) scale(0.5); opacity: 0; }
+            18% { opacity: 0.65; }
+            60% { transform: translate(24px, -78px) scale(1.45); opacity: 0.4; }
+            100% { transform: translate(58px, -155px) scale(2.2); opacity: 0; }
+        }
+
+        /* Gentle sway for background stars */
+        .star-twinkle {
+            animation: starBlink 3s ease-in-out infinite;
+        }
+
+        @keyframes starBlink {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.25; }
+        }
+
+        /* Audio button pulse when waiting to start */
+        .audio-btn-pulse {
+            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55);
+            animation: btnPulse 2.4s infinite;
+        }
+
+        @keyframes btnPulse {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        /* Equalizer bars for active audio indicator */
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background: #fde68a;
+            animation: eqBounce 0.9s ease-in-out infinite alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stage" id="stage">
+        <!-- Shimmering Aurora Borealis -->
+        <div class="aurora-container" aria-hidden="true">
+            <div class="aurora aurora-1"></div>
+            <div class="aurora aurora-2"></div>
+            <div class="aurora aurora-3"></div>
+        </div>
+
+        <!-- Festive Title Overlay -->
+        <header class="title-overlay">
+            <h1 class="title-main">Winter Wonder Land</h1>
+            <p class="title-sub">~ Gingerbread Cottage ~</p>
+        </header>
+
+        <!-- Main Audio Toggle Button -->
+        <button
+            id="audio-toggle"
+            type="button"
+            class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-900/75 hover:bg-slate-800/90 text-amber-100 border border-amber-300/40 backdrop-blur-md transition-all duration-200 cursor-pointer active:scale-95 audio-btn-pulse"
+            aria-label="Play sleigh bells and winter wind audio"
+        >
+            <!-- Muted icon (default) -->
+            <svg id="icon-muted" class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <!-- Playing equalizer icon (hidden initially) -->
+            <div id="icon-playing" class="hidden flex items-end gap-0.5 h-4 w-5 justify-center">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+            </div>
+            <span id="audio-label" class="text-xs sm:text-sm font-semibold tracking-wide">Play Sleigh Bells</span>
+        </button>
+
+        <!-- Detailed Winter Wonderland SVG Landscape -->
+        <svg id="scene-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Moon Glow -->
+                <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fefce8" stop-opacity="1"/>
+                    <stop offset="32%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Distant Hills Gradients -->
+                <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#334a7d"/>
+                    <stop offset="100%" stop-color="#1b2b52"/>
+                </linearGradient>
+                <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f8fafc"/>
+                    <stop offset="55%" stop-color="#dbeafe"/>
+                    <stop offset="100%" stop-color="#93c5fd"/>
+                </linearGradient>
+
+                <!-- Frozen Stream Gradient -->
+                <linearGradient id="streamGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#7dd3fc"/>
+                    <stop offset="45%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+
+                <!-- Gingerbread Wall Gradient -->
+                <linearGradient id="gingerWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a85525"/>
+                    <stop offset="55%" stop-color="#853d17"/>
+                    <stop offset="100%" stop-color="#5e270b"/>
+                </linearGradient>
+                <linearGradient id="gingerSide" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#6f3011"/>
+                    <stop offset="100%" stop-color="#4e1f08"/>
+                </linearGradient>
+                <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9a3412"/>
+                    <stop offset="100%" stop-color="#5c200b"/>
+                </linearGradient>
+                <linearGradient id="icingSnow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#dbeafe"/>
+                </linearGradient>
+
+                <!-- Window Glow Gradient -->
+                <radialGradient id="windowWarm" cx="50%" cy="50%" r="60%">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="55%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                </radialGradient>
+
+                <!-- Lamppost Halo -->
+                <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.75"/>
+                    <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Pine Tree Gradients -->
+                <linearGradient id="pineDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#14532d"/>
+                    <stop offset="100%" stop-color="#052e16"/>
+                </linearGradient>
+                <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#15803d"/>
+                    <stop offset="100%" stop-color="#064e3b"/>
+                </linearGradient>
+
+                <!-- Candy Cane Stripe Pattern -->
+                <pattern id="candyStripe" width="14" height="14" patternTransform="rotate(40)" patternUnits="userSpaceOnUse">
+                    <rect width="14" height="14" fill="#ffffff"/>
+                    <rect width="7" height="14" fill="#dc2626"/>
+                </pattern>
+            </defs>
+
+            <!-- Starfield Layer (populated via JS for crisp distribution) -->
+            <g id="stars-layer"></g>
+
+            <!-- Glowing Crescent Moon -->
+            <g transform="translate(1280, 165)">
+                <circle r="115" fill="url(#moonGlow)"/>
+                <circle r="44" fill="#fefce8"/>
+                <circle cx="16" cy="-10" r="38" fill="#132248"/>
+            </g>
+
+            <!-- Distant Snow Mountains -->
+            <path d="M-20,620 L180,430 L390,545 L620,395 L860,540 L1110,415 L1360,520 L1620,400 L1620,900 L-20,900 Z" fill="url(#hillFar)"/>
+            <!-- Rolling Midground Snow Hills -->
+            <path d="M-20,640 Q280,500 620,580 T1240,545 Q1450,515 1620,575 L1620,900 L-20,900 Z" fill="url(#hillMid)" opacity="0.82"/>
+
+            <!-- Background Snowy Pine Trees -->
+            <g id="bg-trees"></g>
+
+            <!-- Main Foreground Snowy Ground -->
+            <path d="M-20,665 Q360,585 800,635 T1620,615 L1620,910 L-20,910 Z" fill="url(#snowGround)"/>
+
+            <!-- Frozen Winding Stream -->
+            <g>
+                <path d="M-40,795 Q220,720 390,745 T680,825 Q760,860 810,920 L520,920 Q470,845 330,820 Q150,790 -40,865 Z" fill="url(#streamGrad)" opacity="0.9"/>
+                <path d="M-40,795 Q220,720 390,745 T680,825 Q760,860 810,920" fill="none" stroke="#e0f2fe" stroke-width="5" opacity="0.85"/>
+                <path d="M520,920 Q470,845 330,820 Q150,790 -40,865" fill="none" stroke="#bae6fd" stroke-width="4" opacity="0.75"/>
+                <!-- Animated icy glint lines -->
+                <path class="stream-shimmer" d="M-20,825 Q210,752 380,775 T660,862" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+                <path class="stream-shimmer" d="M30,845 Q230,785 400,805 T610,890" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+            </g>
+
+            <!-- Stepping Stone Cookie Path to Door -->
+            <g transform="translate(800, 695)">
+                <ellipse cx="0" cy="18" rx="34" ry="12" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>
+                <ellipse cx="-14" cy="52" rx="38" ry="13" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>
+                <ellipse cx="18" cy="90" rx="44" ry="15" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>
+                <ellipse cx="-8" cy="136" rx="50" ry="17" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>
+                <ellipse cx="28" cy="184" rx="58" ry="19" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>
+            </g>
+
+            <!-- Rising Chimney Smoke (Endless Loop) -->
+            <g transform="translate(918, 355)">
+                <circle class="smoke-puff smoke-1" cx="0" cy="0" r="18" fill="#e2e8f0"/>
+                <circle class="smoke-puff smoke-2" cx="4" cy="-2" r="22" fill="#f1f5f9"/>
+                <circle class="smoke-puff smoke-3" cx="-3" cy="2" r="20" fill="#cbd5e1"/>
+                <circle class="smoke-puff smoke-4" cx="2" cy="0" r="24" fill="#e2e8f0"/>
+                <circle class="smoke-puff smoke-5" cx="-2" cy="-3" r="19" fill="#f8fafc"/>
+            </g>
+
+            <!-- Cozy Center Gingerbread House -->
+            <g id="gingerbread-house" transform="translate(800, 560)">
+                <!-- Ground shadow beneath house -->
+                <ellipse cx="10" cy="148" rx="235" ry="30" fill="#1e3a8a" opacity="0.22"/>
+
+                <!-- Brick Chimney -->
+                <g transform="translate(90, -198)">
+                    <rect x="0" y="0" width="52" height="90" rx="4" fill="#9a3412" stroke="#451a03" stroke-width="2.5"/>
+                    <path d="M0,25 H52 M0,50 H52 M26,0 V25 M14,25 V50 M38,25 V50 M26,50 V75" stroke="#451a03" stroke-width="2"/>
+                    <!-- Snowy chimney cap -->
+                    <path d="M-8,4 Q8,-14 26,-6 Q44,-14 60,4 Q62,18 46,16 Q26,24 8,16 Q-10,18 -8,4 Z" fill="url(#icingSnow)"/>
+                </g>
+
+                <!-- Side Wall (3D perspective) -->
+                <polygon points="118,-48 212,-28 212,128 118,144" fill="url(#gingerSide)" stroke="#451a03" stroke-width="2.5"/>
+                <!-- Side Window -->
+                <g transform="translate(152, 24)">
+                    <rect x="0" y="0" width="38" height="54" rx="19" fill="url(#windowWarm)" class="window-glow" stroke="#f8fafc" stroke-width="4"/>
+                    <line x1="19" y1="0" x2="19" y2="54" stroke="#7c2d12" stroke-width="3"/>
+                    <line x1="0" y1="28" x2="38" y2="28" stroke="#7c2d12" stroke-width="3"/>
+                </g>
+
+                <!-- Front Main Wall -->
+                <polygon points="-148,-48 0,-188 122,-48 122,144 -148,144" fill="url(#gingerWall)" stroke="#451a03" stroke-width="3"/>
+
+                <!-- Corner Candy Cane Pillars -->
+                <rect x="-158" y="-48" width="18" height="192" rx="9" fill="url(#candyStripe)" stroke="#991b1b" stroke-width="1.5"/>
+                <rect x="112" y="-48" width="18" height="192" rx="9" fill="url(#candyStripe)" stroke="#991b1b" stroke-width="1.5"/>
+
+                <!-- Decorative Icing Swirls on Front Facade -->
+                <path d="M-128,-22 Q-90,-5 0,-10 Q90,-5 102,-22" fill="none" stroke="#f8fafc" stroke-width="4" stroke-dasharray="6 10" stroke-linecap="round"/>
+
+                <!-- Arched Front Door -->
+                <g transform="translate(-44, 34)">
+                    <path d="M0,110 L0,38 A38,38 0 0,1 76,38 L76,110 Z" fill="#451a03" stroke="#f8fafc" stroke-width="6"/>
+                    <path d="M6,108 L6,38 A32,32 0 0,1 70,38 L70,108 Z" fill="#7c2d12"/>
+                    <!-- Wreath on door -->
+                    <circle cx="38" cy="48" r="16" fill="none" stroke="#15803d" stroke-width="7"/>
+                    <circle cx="38" cy="48" r="16" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 6"/>
+                    <circle cx="38" cy="34" r="4" fill="#dc2626"/>
+                    <!-- Brass doorknob -->
+                    <circle cx="58" cy="76" r="4.5" fill="#fbbf24"/>
+                </g>
+
+                <!-- Left Front Window -->
+                <g transform="translate(-122, 22)">
+                    <rect x="0" y="0" width="54" height="60" rx="10" fill="url(#windowWarm)" class="window-glow" stroke="#ffffff" stroke-width="5"/>
+                    <line x1="27" y1="0" x2="27" y2="60" stroke="#7c2d12" stroke-width="3.5"/>
+                    <line x1="0" y1="30" x2="54" y2="30" stroke="#7c2d12" stroke-width="3.5"/>
+                    <!-- Snowy windowsill -->
+                    <rect x="-8" y="56" width="70" height="12" rx="6" fill="url(#icingSnow)"/>
+                </g>
+
+                <!-- Right Front Window -->
+                <g transform="translate(54, 22)">
+                    <rect x="0" y="0" width="50" height="60" rx="10" fill="url(#windowWarm)" class="window-glow" stroke="#ffffff" stroke-width="5"/>
+                    <line x1="25" y1="0" x2="25" y2="60" stroke="#7c2d12" stroke-width="3.5"/>
+                    <line x1="0" y1="30" x2="50" y2="30" stroke="#7c2d12" stroke-width="3.5"/>
+                    <rect x="-8" y="56" width="66" height="12" rx="6" fill="url(#icingSnow)"/>
+                </g>
+
+                <!-- Attic Round Window -->
+                <g transform="translate(-13, -108)">
+                    <circle cx="0" cy="0" r="28" fill="url(#windowWarm)" class="window-glow" stroke="#ffffff" stroke-width="5"/>
+                    <line x1="0" y1="-28" x2="0" y2="28" stroke="#7c2d12" stroke-width="3"/>
+                    <line x1="-28" y1="0" x2="28" y2="0" stroke="#7c2d12" stroke-width="3"/>
+                </g>
+
+                <!-- Main Pitched Roof Side -->
+                <polygon points="0,-206 118,-178 242,-18 122,-46" fill="url(#roofGrad)" stroke="#451a03" stroke-width="2.5"/>
+                <!-- Roof Icing Scallops (Side) -->
+                <path d="M122,-46 Q142,-14 162,-38 Q182,-8 202,-30 Q222,-4 242,-18 L236,-28 L120,-56 Z" fill="url(#icingSnow)"/>
+
+                <!-- Front Roof Overhang with Thick Icing & Gumdrops -->
+                <path d="M-182,-34 L0,-212 L152,-34 L132,-20 L0,-176 L-162,-20 Z" fill="url(#icingSnow)" stroke="#dbeafe" stroke-width="2"/>
+                <!-- Icing drips along front eaves -->
+                <path d="M-162,-22 Q-148,14 -134,-26 Q-120,-4 -106,-48 Q-88,-16 -70,-78 Q-50,-46 -32,-112 Q-16,-92 0,-138 Q18,-102 36,-106 Q54,-66 72,-72 Q92,-30 112,-36 Q128,-4 138,-22" fill="url(#icingSnow)"/>
+
+                <!-- Roof Gumdrops -->
+                <g>
+                    <circle cx="-132" cy="-76" r="10" fill="#ef4444"/>
+                    <circle cx="-94" cy="-114" r="10" fill="#22c55e"/>
+                    <circle cx="-54" cy="-152" r="10" fill="#facc15"/>
+                    <circle cx="0" cy="-214" r="12" fill="#ec4899"/>
+                    <circle cx="48" cy="-158" r="10" fill="#3b82f6"/>
+                    <circle cx="88" cy="-112" r="10" fill="#ef4444"/>
+                    <circle cx="122" cy="-72" r="10" fill="#22c55e"/>
+                </g>
+
+                <!-- Twinkling String Lights Draped on Front Roof -->
+                <g id="house-lights">
+                    <path d="M-162,-24 Q-80,10 0,-180 Q76,-4 132,-24" fill="none" stroke="#1e293b" stroke-width="2" opacity="0.6"/>
+                    <circle class="twinkle-1" cx="-138" cy="-26" r="6" fill="#fde047"/>
+                    <circle class="twinkle-2" cx="-106" cy="-58" r="6" fill="#f87171"/>
+                    <circle class="twinkle-3" cx="-74" cy="-94" r="6" fill="#4ade80"/>
+                    <circle class="twinkle-4" cx="-38" cy="-134" r="6" fill="#60a5fa"/>
+                    <circle class="twinkle-1" cx="0" cy="-174" r="6.5" fill="#fde047"/>
+                    <circle class="twinkle-3" cx="34" cy="-132" r="6" fill="#f472b6"/>
+                    <circle class="twinkle-2" cx="68" cy="-92" r="6" fill="#4ade80"/>
+                    <circle class="twinkle-4" cx="102" cy="-54" r="6" fill="#fde047"/>
+                    <circle class="twinkle-1" cx="128" cy="-26" r="6" fill="#f87171"/>
+                </g>
+
+                <!-- Gumdrops & Peppermints Along House Base -->
+                <g transform="translate(0, 140)">
+                    <ellipse cx="-142" cy="4" rx="18" ry="15" fill="#ef4444"/>
+                    <ellipse cx="-102" cy="6" rx="16" ry="13" fill="#22c55e"/>
+                    <ellipse cx="-68" cy="5" rx="14" ry="12" fill="#eab308"/>
+                    <ellipse cx="62" cy="6" rx="16" ry="14" fill="#3b82f6"/>
+                    <ellipse cx="98" cy="5" rx="18" ry="15" fill="#ec4899"/>
+                    <ellipse cx="144" cy="4" rx="16" ry="13" fill="#22c55e"/>
+                    <!-- Candy canes framing walkway -->
+                    <g transform="translate(-82, -26)">
+                        <path d="M0,36 L0,0 A12,12 0 0,1 24,0" fill="none" stroke="url(#candyStripe)" stroke-width="10" stroke-linecap="round"/>
+                    </g>
+                    <g transform="translate(52, -26)">
+                        <path d="M24,36 L24,0 A12,12 0 0,0 0,0" fill="none" stroke="url(#candyStripe)" stroke-width="10" stroke-linecap="round"/>
+                    </g>
+                </g>
+            </g>
+
+            <!-- Glowing Lampposts Flanking the Path -->
+            <g transform="translate(515, 690)">
+                <circle cx="0" cy="-125" r="78" fill="url(#lampHalo)" class="lamp-halo"/>
+                <rect x="-5" y="-115" width="10" height="120" fill="#1e293b" rx="3"/>
+                <ellipse cx="0" cy="4" rx="16" ry="6" fill="#0f172a"/>
+                <polygon points="-14,-115 14,-115 18,-140 -18,-140" fill="#fef08a" stroke="#1e293b" stroke-width="3"/>
+                <polygon points="-22,-140 22,-140 0,-156" fill="#1e293b"/>
+            </g>
+            <g transform="translate(1110, 685)">
+                <circle cx="0" cy="-125" r="78" fill="url(#lampHalo)" class="lamp-halo"/>
+                <rect x="-5" y="-115" width="10" height="120" fill="#1e293b" rx="3"/>
+                <ellipse cx="0" cy="4" rx="16" ry="6" fill="#0f172a"/>
+                <polygon points="-14,-115 14,-115 18,-140 -18,-140" fill="#fef08a" stroke="#1e293b" stroke-width="3"/>
+                <polygon points="-22,-140 22,-140 0,-156" fill="#1e293b"/>
+            </g>
+
+            <!-- Foreground Snowy Pine Trees -->
+            <g id="fg-trees"></g>
+        </svg>
+
+        <!-- Gently Falling Snow Canvas -->
+        <canvas id="snow-canvas"></canvas>
+    </div>
+
+    <script>
+        /**
+         * 1. PROCEDURAL SVG SCENERY (Stars & Snowy Pine Trees)
+         */
+        function populateScenery() {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const starsLayer = document.getElementById("stars-layer");
+            const bgTrees = document.getElementById("bg-trees");
+            const fgTrees = document.getElementById("fg-trees");
+
+            // Create twinkling stars across the sky
+            for (let i = 0; i < 85; i++) {
+                const star = document.createElementNS(svgNS, "circle");
+                const x = Math.random() * 1600;
+                const y = Math.random() * 440;
+                const r = Math.random() * 2.1 + 0.7;
+                star.setAttribute("cx", x.toFixed(1));
+                star.setAttribute("cy", y.toFixed(1));
+                star.setAttribute("r", r.toFixed(1));
+                star.setAttribute("fill", i % 5 === 0 ? "#fef08a" : "#ffffff");
+                star.setAttribute("class", "star-twinkle");
+                star.style.animationDelay = `${(Math.random() * 4).toFixed(2)}s`;
+                star.style.animationDuration = `${(Math.random() * 2.5 + 2).toFixed(2)}s`;
+                starsLayer.appendChild(star);
+            }
+
+            // Helper to render a layered snowy pine tree
+            function addPineTree(container, x, y, scale, withLights = false) {
+                const g = document.createElementNS(svgNS, "g");
+                g.setAttribute("transform", `translate(${x}, ${y}) scale(${scale})`);
+
+                // Trunk
+                const trunk = document.createElementNS(svgNS, "rect");
+                trunk.setAttribute("x", "-11");
+                trunk.setAttribute("y", "-28");
+                trunk.setAttribute("width", "22");
+                trunk.setAttribute("height", "36");
+                trunk.setAttribute("rx", "4");
+                trunk.setAttribute("fill", "#3b2314");
+                g.appendChild(trunk);
+
+                // 3 Evergreen tiers + snow caps
+                const tiers = [
+                    { d: "M-82,-22 L0,-118 L82,-22 Z", s: "M-32,-81 L0,-118 L32,-81 Q16,-70 0,-80 Q-16,-70 -32,-81 Z" },
+                    { d: "M-66,-72 L0,-162 L66,-72 Z", s: "M-28,-124 L0,-162 L28,-124 Q14,-114 0,-122 Q-14,-114 -28,-124 Z" },
+                    { d: "M-48,-122 L0,-206 L48,-122 Z", s: "M-22,-168 L0,-206 L22,-168 Q10,-158 0,-166 Q-10,-158 -22,-168 Z" }
+                ];
+
+                tiers.forEach((t, idx) => {
+                    const branch = document.createElementNS(svgNS, "path");
+                    branch.setAttribute("d", t.d);
+                    branch.setAttribute("fill", idx % 2 === 0 ? "url(#pineDark)" : "url(#pineMid)");
+                    g.appendChild(branch);
+
+                    const snow = document.createElementNS(svgNS, "path");
+                    snow.setAttribute("d", t.s);
+                    snow.setAttribute("fill", "#f1f5f9");
+                    snow.setAttribute("opacity", "0.95");
+                    g.appendChild(snow);
+                });
+
+                // Optional twinkling ornaments/lights
+                if (withLights) {
+                    const lightCoords = [
+                        [-40, -34, "#fde047", "twinkle-1"],
+                        [18, -42, "#f87171", "twinkle-2"],
+                        [46, -32, "#60a5fa", "twinkle-3"],
+                        [-24, -84, "#4ade80", "twinkle-4"],
+                        [22, -88, "#fde047", "twinkle-1"],
+                        [-10, -138, "#f472b6", "twinkle-3"],
+                        [14, -144, "#fde047", "twinkle-2"]
+                    ];
+                    lightCoords.forEach(([lx, ly, color, cls]) => {
+                        const c = document.createElementNS(svgNS, "circle");
+                        c.setAttribute("cx", lx);
+                        c.setAttribute("cy", ly);
+                        c.setAttribute("r", "5.5");
+                        c.setAttribute("fill", color);
+                        c.setAttribute("class", cls);
+                        g.appendChild(c);
+                    });
+                }
+
+                container.appendChild(g);
+            }
+
+            // Background forest
+            [
+                [90, 625, 0.72], [210, 608, 0.85], [345, 620, 0.68], [460, 602, 0.62],
+                [1140, 605, 0.66], [1265, 616, 0.78], [1390, 604, 0.86], [1510, 624, 0.7]
+            ].forEach(([x, y, s]) => addPineTree(bgTrees, x, y, s, false));
+
+            // Foreground hero trees with lights
+            [
+                [170, 745, 1.32, true],
+                [355, 695, 0.96, false],
+                [1290, 715, 1.08, false],
+                [1445, 765, 1.38, true]
+            ].forEach(([x, y, s, lights]) => addPineTree(fgTrees, x, y, s, lights));
+        }
+
+        /**
+         * 2. ENDLESS FALLING SNOW CANVAS
+         */
+        const snowCanvas = document.getElementById("snow-canvas");
+        const ctx = snowCanvas.getContext("2d");
+        let snowflakes = [];
+        let animFrameId;
+
+        function resizeCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            initSnowflakes();
+        }
+
+        function initSnowflakes() {
+            const count = Math.min(200, Math.floor((window.innerWidth * window.innerHeight) / 6500));
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 2.8 + 1.1,
+                    speedY: Math.random() * 1.15 + 0.45,
+                    driftAmp: Math.random() * 0.9 + 0.25,
+                    phase: Math.random() * Math.PI * 2,
+                    opacity: Math.random() * 0.65 + 0.3
+                });
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+            for (const f of snowflakes) {
+                f.phase += 0.012;
+                f.y += f.speedY;
+                f.x += Math.sin(f.phase) * f.driftAmp;
+
+                // Seamless endless wrap-around
+                if (f.y > snowCanvas.height + 6) {
+                    f.y = -6;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 6) f.x = -6;
+                if (f.x < -6) f.x = snowCanvas.width + 6;
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity.toFixed(2)})`;
+                ctx.fill();
+            }
+
+            animFrameId = requestAnimationFrame(animateSnow);
+        }
+
+        /**
+         * 3. WEB AUDIO API SYNTHESIZER (Looping Sleigh Bells + Soft Winter Wind)
+         */
+        let audioCtx = null;
+        let masterGain = null;
+        let windSource = null;
+        let bellInterval = null;
+        let isPlaying = false;
+
+        function createNoiseBuffer(context) {
+            const bufferSize = context.sampleRate * 3;
+            const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        function triggerSleighBellCluster(time, strength = 1) {
+            // Multiple bright metallic sine harmonics simulate jingling sleigh bells
+            const freqs = [2280, 2940, 3620, 4410, 5180, 6120];
+            for (let i = 0; i < freqs.length; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const jitter = (Math.random() - 0.5) * 140;
+                const delay = i * 0.008;
+
+                osc.type = i % 2 === 0 ? "sine" : "triangle";
+                osc.frequency.setValueAtTime(freqs[i] + jitter, time + delay);
+
+                gain.gain.setValueAtTime(0.0001, time + delay);
+                gain.gain.exponentialRampToValueAtTime(0.022 * strength, time + delay + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, time + delay + 0.24 + Math.random() * 0.14);
+
+                osc.connect(gain);
+                gain.connect(masterGain);
+
+                osc.start(time + delay);
+                osc.stop(time + delay + 0.42);
+            }
+        }
+
+        function startWinterAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.001;
+                masterGain.connect(audioCtx.destination);
+            }
+
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+
+            // Soft looping winter wind ambiance
+            const noiseBuffer = createNoiseBuffer(audioCtx);
+            windSource = audioCtx.createBufferSource();
+            windSource.buffer = noiseBuffer;
+            windSource.loop = true;
+
+            const windFilter = audioCtx.createBiquadFilter();
+            windFilter.type = "bandpass";
+            windFilter.frequency.value = 420;
+            windFilter.Q.value = 1.6;
+
+            // LFO to gently sweep the wind filter
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 190;
+            lfo.connect(lfoGain);
+            lfoGain.connect(windFilter.frequency);
+            lfo.start();
+
+            const windGain = audioCtx.createGain();
+            windGain.gain.value = 0.11;
+
+            windSource.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(masterGain);
+            windSource.start();
+
+            // Fade in smoothly
+            const now = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(0.001, now);
+            masterGain.gain.linearRampToValueAtTime(0.95, now + 0.8);
+
+            // Festive sleigh bells rhythmic pattern (loops endlessly)
+            let beat = 0;
+            const pattern = [1.0, 0.45, 0.75, 0.45, 0.95, 0.5, 0.0, 0.6];
+            bellInterval = setInterval(() => {
+                if (!isPlaying || !audioCtx) return;
+                const intensity = pattern[beat % pattern.length];
+                if (intensity > 0) {
+                    triggerSleighBellCluster(audioCtx.currentTime, intensity);
+                }
+                beat++;
+            }, 340);
+
+            isPlaying = true;
+            updateAudioUI();
+        }
+
+        function stopWinterAudio() {
+            isPlaying = false;
+            if (bellInterval) {
+                clearInterval(bellInterval);
+                bellInterval = null;
+            }
+            if (masterGain && audioCtx) {
+                const now = audioCtx.currentTime;
+                masterGain.gain.cancelScheduledValues(now);
+                masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+                masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+            }
+            setTimeout(() => {
+                if (!isPlaying && windSource) {
+                    try { windSource.stop(); } catch (e) {}
+                    windSource = null;
+                }
+            }, 450);
+            updateAudioUI();
+        }
+
+        function updateAudioUI() {
+            const btn = document.getElementById("audio-toggle");
+            const mutedIcon = document.getElementById("icon-muted");
+            const playingIcon = document.getElementById("icon-playing");
+            const label = document.getElementById("audio-label");
+
+            if (isPlaying) {
+                mutedIcon.classList.add("hidden");
+                playingIcon.classList.remove("hidden");
+                label.textContent = "Mute Sound";
+                btn.classList.remove("audio-btn-pulse");
+            } else {
+                mutedIcon.classList.remove("hidden");
+                playingIcon.classList.add("hidden");
+                label.textContent = "Play Sleigh Bells";
+            }
+        }
+
+        document.getElementById("audio-toggle").addEventListener("click", () => {
+            if (isPlaying) {
+                stopWinterAudio();
+            } else {
+                startWinterAudio();
+            }
+        });
+
+        window.addEventListener("resize", resizeCanvas);
+
+        window.onload = function () {
+            populateScenery();
+            resizeCanvas();
+            animateSnow();
+        };
+    </script>
+</body>
+</html>
