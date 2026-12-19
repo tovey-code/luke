@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Luke's Apps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #1b1464;
+    --sky-deep: #120c47;
+    --ink: #1b1464;
+    --cream: #fff8e7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Fredoka", "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif;
+    color: var(--cream);
+    background: radial-gradient(ellipse at 50% 0%, #3a2a9c 0%, var(--sky) 45%, var(--sky-deep) 100%) fixed;
+    overflow-x: hidden;
+  }
+
+  /* twinkling stars */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes twinkle { 0%,100% { opacity: .15; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 36px 20px 60px; }
+
+  header { text-align: center; margin-bottom: 34px; }
+  .big-star {
+    font-size: clamp(54px, 12vw, 90px); line-height: 1; display: inline-block;
+    animation: bob 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(255, 201, 60, .75));
+  }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
+  h1 {
+    margin: 6px 0 8px; font-weight: 700; letter-spacing: .01em;
+    font-size: clamp(46px, 11vw, 96px); line-height: 1;
+  }
+  h1 span { display: inline-block; text-shadow: 0 5px 0 rgba(0,0,0,.28); }
+  h1 span:nth-child(6n+1) { color: #ff5a5f; }
+  h1 span:nth-child(6n+2) { color: #ffc93c; }
+  h1 span:nth-child(6n+3) { color: #19c3c9; }
+  h1 span:nth-child(6n+4) { color: #7bd34a; }
+  h1 span:nth-child(6n+5) { color: #ff7ac6; }
+  h1 span:nth-child(6n+6) { color: #ff8c42; }
+  .tag { margin: 0; font-size: clamp(20px, 4vw, 28px); font-weight: 500; opacity: .9; }
+
+  .grid {
+    display: grid; gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  /* chunky arcade-button tiles: they press down when tapped */
+  .app {
+    --c: #ffc93c;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    min-height: 200px; padding: 22px 16px;
+    background: var(--c); color: var(--ink);
+    border-radius: 28px; text-decoration: none;
+    box-shadow: 0 10px 0 rgba(0,0,0,.32), 0 18px 30px rgba(0,0,0,.25);
+    transition: transform .08s ease, box-shadow .08s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app:hover { transform: translateY(-3px); box-shadow: 0 13px 0 rgba(0,0,0,.32), 0 22px 32px rgba(0,0,0,.25); }
+  .app:active { transform: translateY(8px); box-shadow: 0 2px 0 rgba(0,0,0,.32), 0 4px 10px rgba(0,0,0,.25); }
+  .app:focus-visible { outline: 5px solid #fff; outline-offset: 5px; }
+  .icon { font-size: 68px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 4px 0 rgba(0,0,0,.15)); }
+  .name { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .what { font-size: 17px; font-weight: 500; margin-top: 6px; opacity: .85; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star, .big-star { animation: none; opacity: .7; }
+    .app { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <div class="big-star" aria-hidden="true">⭐</div>
+    <h1 id="title" aria-label="Luke's Apps">Luke's Apps</h1>
+    <p class="tag">Tap an app to play!</p>
+  </header>
+
+  <nav class="grid" id="apps" aria-label="Apps"></nav>
+</main>
+
+<script>
+  // ➕ To add a new app: upload its .html file to the repo, then add one line here.
+  // Spaces in file names must be written as %20 (or better, rename the file with dashes).
+  const apps = [
+    { name: "Bingo Caller",  what: "Eyes down, look in!",         icon: "🎱", color: "#ff5a5f", file: "Starland%20Bingo%20Caller%20(1).html" },
+    { name: "Bingo Ticket",  what: "Mark off your numbers",        icon: "🎟️", color: "#ffc93c", file: "StarlandBingoTicket.html" },
+    { name: "Park Signs",    what: "Starland signs and adverts",   icon: "🪧", color: "#19c3c9", file: "park-signs-standalone.html" },
+    { name: "Card Machine",  what: "Tap or chip and PIN",          icon: "💳", color: "#7bd34a", file: "card-machine.html" },
+    { name: "School Sign-In",what: "Teachers, parents, students",  icon: "🏫", color: "#ff7ac6", file: "school-sign-in.html" },
+    { name: "Tutor Bird",    what: "Lessons with the bird",        icon: "🐦", color: "#ff8c42", file: "tutor-bird-kids.html" }
+  ];
+
+  const grid = document.getElementById("apps");
+  apps.forEach(a => {
+    const el = document.createElement("a");
+    el.className = "app";
+    el.href = a.file;
+    el.style.setProperty("--c", a.color);
+    el.innerHTML =
+      '<div class="icon" aria-hidden="true">' + a.icon + '</div>' +
+      '<div class="name">' + a.name + '</div>' +
+      '<div class="what">' + a.what + '</div>';
+    grid.appendChild(el);
+  });
+
+  // Title letters, each in its own colour
+  const t = document.getElementById("title");
+  t.innerHTML = [...t.textContent].map(ch =>
+    ch === " " ? " " : "<span aria-hidden='true'>" + ch + "</span>").join("");
+
+  // Stars
+  const sky = document.getElementById("stars");
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement("div");
+    const size = 2 + Math.random() * 3;
+    s.className = "star";
+    s.style.cssText =
+      "left:" + Math.random() * 100 + "%;top:" + Math.random() * 100 + "%;" +
+      "width:" + size + "px;height:" + size + "px;" +
+      "--d:" + (2 + Math.random() * 3) + "s;--delay:" + (Math.random() * 3) + "s;";
+    sky.appendChild(s);
+  }
+</script>
+</body>
+</html>
