@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luke’s Doorbell</title>
+<meta name="claude:search" content="A pretend video doorbell game for a child. Choose who is coming, ring the bell, then answer and chat to the caller at the front door.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#dfe9ef;--card:#fff;--ink:#14324a;--blue:#0f86d1;--door:#b8323b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d29;--card:#1b3042;--ink:#eaf4fb;color-scheme:dark}}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+h1,h2{margin:0 0 10px}h1{grid-column:1/-1;text-align:center}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:4px solid var(--blue)}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.who button span{display:block;font-size:2.2rem}
+.who .on{background:var(--blue);color:#fff}
+#bell{display:block;margin:18px auto 0;width:150px;height:270px;border-radius:40px;background:#222a31;position:relative;padding:0}
+#bell:before{content:"";position:absolute;top:28px;left:45px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#4a7a9b 15%,#05090c 55%);border:4px solid #555f68}
+#bell:after{content:"🔔";position:absolute;bottom:34px;left:35px;width:80px;height:80px;border-radius:50%;border:6px solid var(--blue);font-size:36px;line-height:68px}
+#bell.ring:after{animation:p .5s 4}@keyframes p{50%{box-shadow:0 0 0 18px #0f86d188}}
+#view{height:330px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(#8fc7ea 62%,#8a8f94 62%)}
+#door{position:absolute;left:25%;right:25%;top:40px;bottom:38%;background:var(--door);border-radius:80px 80px 0 0}
+#caller{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:150px;line-height:1.2;transition:transform .8s,opacity .8s;transform:translateX(120%);opacity:0}
+#caller.here{transform:none;opacity:1}
+#live{position:absolute;top:10px;left:10px;background:#000a;color:#fff;padding:4px 10px;border-radius:8px;font-size:14px}
+#say{min-height:80px;background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{background:#1d8a4e;color:#fff}.stop{background:var(--door);color:#fff}
+#log{padding-left:20px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Luke’s Doorbell</h1>
+<section>
+<h2>Who’s coming?</h2>
+<div class="who" id="who"></div>
+<button id="bell" aria-label="Ring the doorbell"></button>
+<p style="text-align:center">Pick a caller, then press the bell</p>
+</section>
+<section>
+<h2>Front door camera</h2>
+<div id="view"><div id="door"></div><div id="caller"></div><div id="live">🔴 Live</div></div>
+<div id="say" aria-live="polite">Nobody is at the door.</div>
+<div class="row" id="answer" hidden><button class="go" id="yes">Answer</button><button class="stop" id="no">Ignore</button></div>
+<div class="row" id="talk" hidden></div>
+<h2 style="margin-top:18px">Visitors</h2>
+<ul id="log"><li>No visitors yet</li></ul>
+</section>
+</main>
+<script>
+const C=[
+['📮','Postie','Hello! I’ve got a parcel for Luke!','It might be something exciting!'],
+['🍕','Pizza driver','Pizza delivery! One big cheesy pizza!','Careful, it’s very hot!'],
+['👵','Grandma','Hello love, it’s Grandma! I’ve brought biscuits.','I’ve missed you lots!'],
+['👮','Police officer','Hello, I’m looking for a super helpful boy. Is that you?','I have a gold star for you!'],
+['🧑‍🚒','Firefighter','Hello! I’m here to check your smoke alarm.','Do you want to see my fire engine?'],
+['🎅','Santa','Ho ho ho! Merry Christmas, Luke!','Have you been good this year?'],
+['🧑‍🔧','Plumber','Hello, I’ve come to fix the leaky tap.','I’ve brought my big spanner!'],
+['🤡','Clown','Honk honk! Would you like a balloon?','I can juggle five bananas!'],
+['🦖','Dinosaur','Roar! Sorry, I mean hello. Have you got any snacks?','My arms are too short to knock!']];
+const $=id=>document.getElementById(id);
+let pick=null,busy=false,cur,ac,timer;
+function tone(f,t,d){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.3,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}
+function speak(text){$('say').textContent=cur[1]+': “'+text+'”';try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
+C.concat([['🎲','Surprise']]).forEach((c,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+c[0]+'</span>'+c[1];b.onclick=()=>{pick=i;[...$('who').children].forEach(x=>x.classList.toggle('on',x===b))};$('who').append(b)});
+$('bell').onclick=()=>{
+ try{ac=ac||new AudioContext();ac.resume();tone(660,0,.9);tone(523,.6,1.4)}catch(e){}
+ $('bell').classList.remove('ring');void $('bell').offsetWidth;$('bell').classList.add('ring');
+ if(busy)return;busy=true;
+ cur=C[pick===null||pick===C.length?Math.floor(Math.random()*C.length):pick];
+ $('say').textContent='Ding dong! Someone is coming…';
+ timer=setTimeout(()=>{$('caller').textContent=cur[0];$('caller').classList.add('here');$('say').textContent='Someone is at your door!';$('answer').hidden=false},1500)};
+function leave(msg,answered){
+ $('talk').hidden=$('answer').hidden=true;$('say').textContent=msg;$('caller').classList.remove('here');
+ const li=document.createElement('li');li.textContent=cur[0]+' '+cur[1]+(answered?' (answered)':' (missed)')+', '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ if(!$('log').dataset.used){$('log').textContent='';$('log').dataset.used=1}$('log').prepend(li);busy=false}
+$('yes').onclick=()=>{$('answer').hidden=true;$('talk').hidden=false;speak(cur[2])};
+$('no').onclick=()=>leave(cur[1]+' has gone away.',false);
+[['Who is it?',()=>'It’s the '+cur[1]+'!'],['Tell me more',()=>cur[3]],['Please wait',()=>'No problem, I’ll wait right here.'],['Bye bye',null]].forEach(([label,reply])=>{
+ const b=document.createElement('button');b.textContent=label;if(!reply)b.className='stop';
+ b.onclick=()=>{if(reply)speak(reply().replace('the Santa','Santa').replace('the Grandma','Grandma'));else{speak('Bye bye, Luke!');leave(cur[1]+' says: “Bye bye, Luke!”',true)}};$('talk').append(b)});
+</script></body></html>
